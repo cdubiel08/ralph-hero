@@ -81,12 +81,13 @@ else
   fail "CLAUDE.md fragment on fresh install"
 fi
 # Board workflows are withheld from a boardless host (GH-2088): not installed,
-# not stamped, named with the remedy.
-if grep -q "WITHHELD   .github/workflows/state-guard.yml" <<<"$out" \
-   && grep -q "WITHHELD   .github/workflows/doctor.yml" <<<"$out" \
+# not stamped, named with the remedy. state-guard.yml is retired from the kit
+# entirely, so it is neither installed nor withheld.
+if grep -q "WITHHELD   .github/workflows/doctor.yml" <<<"$out" \
+   && ! grep -q "WITHHELD   .github/workflows/state-guard.yml" <<<"$out" \
    && [ ! -f "$HOST/.github/workflows/state-guard.yml" ] \
    && [ ! -f "$HOST/.github/workflows/doctor.yml" ] \
-   && ! jq -e '.files[".github/workflows/state-guard.yml"]' "$HOST/.github/ralph-kit.json" >/dev/null; then
+   && ! jq -e '.files[".github/workflows/doctor.yml"]' "$HOST/.github/ralph-kit.json" >/dev/null; then
   pass "board workflows withheld from a boardless host, never stamped"
 else
   fail "board-workflow withholding"
@@ -159,10 +160,27 @@ HOST4="$(new_host host4)"
 echo '{"owner":"o","repo":"r","projectNumber":7}' > "$HOST4/.ralph.json"
 (cd "$HOST4" && bash "$INSTALLER" >/dev/null)
 n4="$(jq -r '.files | length' "$HOST4/.github/ralph-kit.json")"
-if [ "$n4" = 24 ] && [ -f "$HOST4/.github/workflows/state-guard.yml" ]; then
-  pass "fresh install into a board-configured host lands all 24 files"
+if [ "$n4" = 23 ] && [ -f "$HOST4/.github/workflows/doctor.yml" ] \
+   && [ ! -f "$HOST4/.github/workflows/state-guard.yml" ]; then
+  pass "fresh install into a board-configured host lands all 23 files (no retired state-guard)"
 else
   fail "board-configured fresh install (files=$n4)"
+fi
+
+# --- a host that installed state-guard from an older kit keeps it -----------
+# state-guard.yml was retired from the kit: the earlier install's copy is
+# reported as retired, left in place, and stays in the stamp (never deleted).
+printf 'name: state-guard\n' > "$HOST4/.github/workflows/state-guard.yml"
+sg_hash="$(sha256 "$HOST4/.github/workflows/state-guard.yml")"
+jq --arg h "$sg_hash" '.files[".github/workflows/state-guard.yml"] = $h' "$HOST4/.github/ralph-kit.json" \
+  > "$HOST4/.github/ralph-kit.json.new" && mv "$HOST4/.github/ralph-kit.json.new" "$HOST4/.github/ralph-kit.json"
+out="$(cd "$HOST4" && bash "$INSTALLER")"
+if grep -q "retired    .github/workflows/state-guard.yml" <<<"$out" \
+   && [ -f "$HOST4/.github/workflows/state-guard.yml" ] \
+   && jq -e '.files[".github/workflows/state-guard.yml"]' "$HOST4/.github/ralph-kit.json" >/dev/null; then
+  pass "previously installed state-guard.yml is reported retired and left in place"
+else
+  fail "retired state-guard handling: $(grep state-guard <<<"$out")"
 fi
 
 # --- upgrade: unmodified old copy is updated, modified copy is not ----------
@@ -195,7 +213,7 @@ fi
 # --- board workflows install once a board is configured (GH-2088) -----------
 echo '{"owner":"o","repo":"r","projectNumber":7}' > "$HOST/.ralph.json"
 out="$(cd "$HOST" && bash "$INSTALLER")"
-if [ -f "$HOST/.github/workflows/state-guard.yml" ] && [ -f "$HOST/.github/workflows/doctor.yml" ] \
+if [ ! -f "$HOST/.github/workflows/state-guard.yml" ] && [ -f "$HOST/.github/workflows/doctor.yml" ] \
    && jq -e '.files[".github/workflows/doctor.yml"]' "$HOST/.github/ralph-kit.json" >/dev/null \
    && ! grep -q "WITHHELD" <<<"$out"; then
   pass "configuring .ralph.json then re-running installs the board workflows"

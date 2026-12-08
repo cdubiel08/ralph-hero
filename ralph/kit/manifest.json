@@ -20,7 +20,6 @@
     "scripts/lib/gh-budget.sh": "f0cfb7c81ff2ee6325fed5ad45cb8bf1aab45a874eabe0a34773b8e16c0c0bef",
     "scripts/lib/merge-evidence.sh": "8402ca75176c6b96f587b2de05c68f59ee68b02f99bb193f3fd129139213fe65",
     ".github/workflows/validate-attestation.yml": "362b1421f23cf1e88a1ae0959c63f698e90b2c0de7a5b4c5530e3ab0cc236497",
-    ".github/workflows/state-guard.yml": "4c23fd09515a03262e7f423e45733366e65ad4016094234a4b6c9a901af13fa7",
     ".github/workflows/doctor.yml": "e851de240963f070345f6476054302210ff328040d8d739e1b25bc0fd4c26163",
     ".claude/hooks/ralph-kit-orient.sh": "7fc4bbb2908942462c915c52b42174c09a953db66b9ba5a269b270405ea53c52",
     ".claude/hooks/funnel-gate-watch.sh": "b029e7925218f55e636df4400177f1d4432e9447eadee1ac02c3202ed1786168",

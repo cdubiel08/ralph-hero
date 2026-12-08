@@ -191,7 +191,8 @@ identically".
   healthy zeroes and the defect zero as distinct `outcome` values.
 - **A standing board alarm** — only the `failed` outcome files one
   GitHub issue via `gh` (title-deduplicated: one open alarm, never one
-  per run), which state-guard adopts onto the board. Close it when the
+  per run); with state-guard retired it is not adopted onto the board
+  automatically (`board adopt NNN` it). Close it when the
   pipeline writes again.
 
 |  | nightly `reflect.py` | weekly `meta_reflect.py` |
