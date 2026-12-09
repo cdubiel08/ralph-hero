@@ -96,7 +96,7 @@ Full surface — naming, tokens, spawn path, fleets, ledger: [references/herdr-a
 
 The board is the only memory the next session has. Write to it, not to me.
 
-(The enforceable rules here are enforced in code — claims, transitions, scope by `board.ts`; drift correction and merge gating by whatever the host repo ships (`state-guard.yml`, `scripts/merge-pr.sh` — `board readiness` reports what's present). This section exists so you understand the system you're inside, and because rules 4-6 — findings, decisions, provenance — are yours alone: no code can write down what you learned.)
+(The enforceable rules here are enforced in code — claims, transitions, scope by `board.ts`; merge gating by whatever the host repo ships (`scripts/merge-pr.sh` — `board readiness` reports what's present). This section exists so you understand the system you're inside, and because rules 4-6 — findings, decisions, provenance — are yours alone: no code can write down what you learned.)
 
 1. **Claim before work.** Nothing mutates before `board claim NNN` succeeds.
 2. **Board truthful at all times.** In Progress while working; Human Needed the moment you hit an ungranted decision; In Review when the PR is up. Done means merged.

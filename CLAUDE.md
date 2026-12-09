@@ -80,8 +80,8 @@ resubmits every existing option with its id and verifies the add by **id
 survival**, never the ack; an unreadable current option set refuses the
 mutation and prints the manual step. Until the option exists, every Intake
 filing and move fails closed on the missing-option refusal. Deliberately
-unchanged: state-guard adoption still lands Backlog (GH-1952 must reach a
-driver unattended), and so does `reopen`.
+unchanged: adoption (`board adopt`) still lands Backlog (GH-1952 must reach
+a driver unattended), and so does `reopen`.
 
 **Backward edges are tightened (GH-2078, the second GH-2060 unit).**
 `In Progress → Backlog` and `In Review → In Progress` refuse without a
@@ -207,8 +207,9 @@ points:
 | **Surfacing** | doctor's `merged-unapplied`, `apply-verify-elapsed` (honours `<!-- ralph-verify-after: ISO -->` in the body), `apply-closed-unevidenced` (strict-fail; `--fix` reopens to Human Needed) |
 
 Honestly labelled limits: GitHub has no pre-close hook, so a UI close is
-*corrected within one reconcile pass*, not prevented (tens of minutes, not
-15 — see the cron ceiling under Enforcement layers); a label added after a
+*surfaced by doctor and corrected by `doctor --fix`*, not prevented (with
+state-guard retired there is no automatic reconcile pass — the weekly CI
+doctor flags it, a human or session runs the fix); a label added after a
 PR's status was computed doesn't recompute it (merge time is the backstop);
 non-run evidence proves a command exited 0, not that the operator's claim
 is true. Full ancestry rationale:
@@ -288,18 +289,15 @@ Full rationale for this subsection:
 ### Enforcement layers (honestly labeled)
 
 1. `board.ts` — typed gates at the path all sanctioned traffic uses.
-2. `.github/workflows/state-guard.yml` — the corrective wall: issue-event
-   lane (adopt/reconcile/parent gate) + reconciler cron (`doctor --fix`,
-   configured `*/15`). **The cron cadence is a ceiling, not a guarantee
-   (GH-1703)** — measured here at a 14-min median with a 33-min tail; every
-   "one reconcile pass" claim below means tens of minutes, not 15. Needs the
-   `ROUTING_PAT` secret. Every correction is a visible comment.
-   - **Doctor's `state-guard` line names the cause, not just the count
-     (GH-2282).** Reads the newest failure's log (`gh run view
-     --log-failed`, one extra call, only on a failure) and classifies into
-     `rate-limited, self-healed — no action`, `rate-limited — wait, do not
-     rotate the PAT`, `auth — rotate ROUTING_PAT`, or `other — debug <run
-     URL>`. Rate-limit evidence is tested before auth evidence.
+2. ~~`.github/workflows/state-guard.yml`~~ — **retired (2026-12-08).** The
+   server-side corrective wall (issue-event adopt/reconcile/parent gate +
+   a `*/15` `doctor --fix` cron) was removed after it failed every run on a
+   `ROUTING_PAT` 401. Drift is no longer corrected automatically: `board
+   adopt` / `reconcile` / `parent-check` / `doctor --fix` remain as manual
+   verbs, and the weekly `doctor.yml` still surfaces drift. Doctor's
+   state-guard run check (GH-2282's cause classifier) and readiness's
+   Level-3 `state-guard` rung went with it; the kit no longer ships the
+   workflow (a host's earlier copy is reported `retired` and left alone).
 3. `ralph/hooks/funnel-{board,merge,push}.sh` — short courtesy redirects to
    the CLI / merge gate / push lease, registered once in
    `ralph/hooks/hooks.json`. **Never counted as enforcement.**
@@ -354,12 +352,14 @@ the gate scripts in Actions, where no plugin install exists.
 asserts byte-identity with the canonical repo-root `scripts/` in CI, while
 doctor's `gate-kit` advisory line (`i` only) compares a host repo's stamp
 against the installed plugin's kit manifest and names `install-gates.sh` as
-the remedy. state-guard.yml and doctor.yml joined the kit in GH-2088 as
-self-adapting workflows: a resolve step uses the in-tree board CLI when
-present and otherwise clones the kit's source repo at the release tag the
-host's stamp pins. The installer WITHHOLDS both from a host with no board
-config, and at run time a configured board with a missing/rotten
-`ROUTING_PAT` fails loudly.
+the remedy. doctor.yml joined the kit in GH-2088 as a self-adapting
+workflow: a resolve step uses the in-tree board CLI when present and
+otherwise clones the kit's source repo at the release tag the host's stamp
+pins. The installer WITHHOLDS it from a host with no board config, and at
+run time a configured board with a missing/rotten `ROUTING_PAT` fails
+loudly. (state-guard.yml shipped beside it until its retirement on
+2026-12-08; install-gates.sh now names a host's existing copy `retired` and
+leaves it in place.)
 
 The script enforces: no `CHANGES_REQUESTED`, CI green, a head_sha-bound
 attestation (`scripts/attest-pr.sh` with real exit codes), an external
@@ -489,9 +489,9 @@ Full incident history and every rejected alternative for this section:
 
 ## CI/CD
 
-Six workflows in `.github/workflows/` — read their `on:` blocks for triggers. `state-guard.yml` is the corrective wall (see above); the rest are CI, the weekly doctor sweep, attestation republishing, and the two release jobs.
+Six workflows in `.github/workflows/` — read their `on:` blocks for triggers: CI, the dream tests, the weekly doctor sweep, attestation republishing, and the two release jobs. (`state-guard.yml`, the corrective wall, was retired on 2026-12-08 — see Enforcement layers.)
 
-**Verify release fired after merging `ralph/**`** — push-event workflows have silently not fired here before: `gh run list --commit <merge-sha>`; `workflow_dispatch` is the manual backup. A release that *ran and failed* now files its own issue (GH-1952) — adopted onto the board by state-guard, so it reaches a driver without anyone remembering to look. A release that never fired at all still does not, which is why the manual check survives.
+**Verify release fired after merging `ralph/**`** — push-event workflows have silently not fired here before: `gh run list --commit <merge-sha>`; `workflow_dispatch` is the manual backup. A release that *ran and failed* files its own issue (GH-1952) — but with state-guard retired that issue is **no longer adopted onto the board automatically**; `board adopt NNN` it by hand. A release that never fired at all files nothing, which is why the manual check survives.
 
 **The release version is computed from main's tip, not the merge commit
 (GH-1952)** — a double bug (a stale checkout re-computing an already-taken

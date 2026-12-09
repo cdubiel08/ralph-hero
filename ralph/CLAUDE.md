@@ -37,7 +37,7 @@ ralph/
 │                       #   canonical repo-root scripts/; kit.test.ts asserts
 │                       #   byte-identity in CI (the GH-2058 shape)
 ├── kit/                # the merge-gate family + the board workflows
-│                       #   (state-guard/doctor, GH-2088), vendored so they
+│                       #   (doctor, GH-2088; state-guard retired), vendored so they
 │                       #   ship in the plugin (the marketplace packages only
 │                       #   ./ralph, and validate-attestation.yml runs these
 │                       #   scripts in Actions where no plugin install exists —
@@ -46,8 +46,8 @@ ralph/
 ├── hooks/funnel-*.sh   # courtesy redirects to board.ts / merge-pr.sh /
 │                       # deliver-push.sh / pr-gate-watch.sh (each
 │                       #   only when the host repo ships the target) — NOT
-│                       #   enforcement; board.ts + state-guard.yml are
-│                       #   the guarantees
+│                       #   enforcement; board.ts is the guarantee
+│                       #   (state-guard.yml was retired 2026-12-08)
 ├── hooks/lib/cmdscan.sh    # the ONE reader of shell quoting (GH-2058): which
 │                       #   bytes are being RUN, and where one command ends.
 │                       #   Policy stays in each rail; only the walk is shared
@@ -111,7 +111,7 @@ GH-1956 lock's own O_EXCL mechanism):
 
 ## Conventions
 
-- **Enforcement is code.** An invariant worth having goes in `board.ts` (with a test) or `state-guard.yml` — never in skill prose, never in a bash validator. Prose states intent once; if you're writing "make sure to X" in a SKILL.md, you're in the wrong file.
+- **Enforcement is code.** An invariant worth having goes in `board.ts` (with a test) — never in skill prose, never in a bash validator. Prose states intent once; if you're writing "make sure to X" in a SKILL.md, you're in the wrong file.
 - **Three write lanes on the state field**, all in board.ts: `transition` (agent intent, MACHINE-guarded), `reconcile` (issue reality wins), `parent-check` (rollup). Nothing else writes it. There is no `--force`; a stale claim TTL is the only override path.
 - **No prescribed phases.** The work skill grants judgment; research/plan depth is sized to the unit by the driver. Don't add per-phase skills, verdict-token vocabularies, or step recipes.
 - **Every board.ts change ships with tests** (`npm run test:board` at repo root).

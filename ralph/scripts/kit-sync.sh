@@ -44,7 +44,6 @@ KIT_FILES=(
   "scripts/lib/gh-budget.sh"
   "scripts/lib/merge-evidence.sh"
   ".github/workflows/validate-attestation.yml"
-  ".github/workflows/state-guard.yml"
   ".github/workflows/doctor.yml"
   # Host-repo orientation (audit C3, GH-2074/GH-2075): the advisory
   # SessionStart hook plus the poll-loop rail and the quote-aware reader it

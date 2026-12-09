@@ -79,12 +79,13 @@ stamped_hash() { # previous install's record for one dest, "" if none
   jq -r --arg f "$1" '.files[$f] // ""' "$STAMP" 2>/dev/null || printf ''
 }
 
-# The board-driven workflows (state-guard + doctor, GH-2088) run the board CLI
-# against this repo's OWN board — a repo with no board configured would burn a
-# 15-minute cron doing nothing, so they are withheld until a board config
-# exists. Withheld is not skipped: never stamped, so configuring .ralph.json
-# and re-running installs them cleanly.
-BOARD_WORKFLOWS=".github/workflows/state-guard.yml .github/workflows/doctor.yml"
+# The board-driven workflow (doctor, GH-2088) runs the board CLI against this
+# repo's OWN board — a repo with no board configured would burn a weekly cron
+# doing nothing, so it is withheld until a board config exists. Withheld is
+# not skipped: never stamped, so configuring .ralph.json and re-running
+# installs it cleanly. (state-guard.yml was retired from the kit; a host that
+# installed it sees it reported as "retired" below and keeps its copy.)
+BOARD_WORKFLOWS=".github/workflows/doctor.yml"
 board_configured=0
 if { [ -f "$TARGET/.ralph.json" ] && jq -e '.projectNumber' "$TARGET/.ralph.json" >/dev/null 2>&1; } \
    || { [ -f "$TARGET/.claude/settings.json" ] && jq -e '.env.RALPH_GH_PROJECT_NUMBER' "$TARGET/.claude/settings.json" >/dev/null 2>&1; }; then
@@ -384,15 +385,17 @@ MANUAL steps this installer cannot perform:
    classify). Adapting it to this repo's layout is expected — the installer
    respects the local copy on every future run.
 
-7. state-guard.yml and doctor.yml (the board's server-side corrective wall
-   and weekly strict sweep) are installed only when this repo has a board
-   configured (.ralph.json with projectNumber, or the settings env block) —
-   configure one, then re-run this installer. At run time they fetch the
-   board CLI from the kit's source repo at the release tag the kit stamp
-   pins (GH-2088), and they need the ROUTING_PAT secret: a classic PAT with
-   project scope, created under Settings -> Secrets and variables -> Actions.
-   A configured board with a missing PAT fails loudly by design; a repo with
-   no board config exits idle.
+7. doctor.yml (the board's weekly strict sweep) is installed only when this
+   repo has a board configured (.ralph.json with projectNumber, or the
+   settings env block) — configure one, then re-run this installer. At run
+   time it fetches the board CLI from the kit's source repo at the release
+   tag the kit stamp pins (GH-2088), and it needs the ROUTING_PAT secret: a
+   classic PAT with project scope, created under Settings -> Secrets and
+   variables -> Actions. A configured board with a missing PAT fails loudly
+   by design; a repo with no board config exits idle. state-guard.yml (the
+   15-minute reconciler) is no longer shipped: if an earlier install put it
+   here it is listed as "retired" above and left in place — delete it (or
+   gh workflow disable state-guard.yml) unless you still want it.
 
 8. Advisory hooks (installed under .claude/hooks/, never registered by this
    script — .claude/settings.json is host-owned). To arm them, add to the

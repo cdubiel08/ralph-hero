@@ -5,7 +5,7 @@ ralph board a cockpit: spawn lane sessions into persistent panes, watch the queu
 and get notified the moment a session blocks or finishes instead of at timeout.
 
 It is an **attention surface, not a write surface**. The board remains the sole source
-of truth and `board.ts` + `state-guard.yml` remain the only enforcement. These scripts
+of truth and `board.ts` remains the only enforcement. These scripts
 read the board through the repo's own `ralph/scripts/board` CLI and orchestrate herdr
 (worktrees, agents, notifications); the only board mutations happen *inside* the
 spawned `/ralph:work` / `/ralph:deliver` / `/ralph:tend` sessions, through the same

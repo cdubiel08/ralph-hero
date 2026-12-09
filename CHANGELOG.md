@@ -17,6 +17,26 @@ to a version heading when that artifact next releases. Full tag history:
 
 ## [Unreleased]
 
+### Removed
+
+- **`state-guard.yml` is retired.** The server-side corrective wall (an
+  issue-event adopt/reconcile/parent-gate lane plus a `*/15`
+  `doctor --fix` cron) failed every run on a `ROUTING_PAT` 401 and mailed a
+  failure roughly every 15 minutes; it was disabled on GitHub on 2026-12-07
+  and is now deleted. Drift is no longer corrected automatically — `board
+  adopt` / `reconcile` / `parent-check` / `doctor --fix` remain as manual
+  verbs and the weekly `doctor.yml` still surfaces drift. With it go:
+  doctor's `state-guard` run-list check and its GH-2282 failure-cause
+  classifier (GitHub keeps a deleted workflow's old failed runs, so the
+  check would have reported a permanent failure), readiness's Level-3
+  `state-guard` rung, and the workflow's gate-kit copy (`kit-sync.sh`,
+  `install-gates.sh`). A host repo that installed it from an earlier kit
+  sees it listed as `retired` on the next `install-gates.sh` run; its copy
+  is left in place and keeps working until the host deletes it.
+  Release-failure issues (`release-ralph.yml` / `release-knowledge.yml`)
+  and the dream-loop alarm are still filed but no longer land on the board
+  on their own — `board adopt NNN` them.
+
 ### Added
 
 - **`board amend NNN` edits an issue body as a metadata verb (D6, GH-2449).**
